@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Writes index.json from skills/<key>/SKILL.md: every skill checked against the rules the Mighty console holds a
-// market skill to, with the file's exact size and SHA-256.
+// Writes index.json from skills/<key>/SKILL.md: every skill checked against the Mighty console's limits on a market
+// skill's key, text and file, with the file's exact size and SHA-256. A first net, not the rule check: a platform
+// checkout's `skills:check` applies the console's own rules and wins where the two disagree.
 //   node scripts/build-index.mjs           write index.json
 //   node scripts/build-index.mjs --check   fail when index.json is not what the skills make (CI)
 import { createHash } from 'node:crypto';
@@ -10,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW_BASE = 'https://raw.githubusercontent.com/mighty-hq/skills-market/main';
-const KEY = /^[a-z][a-z0-9-]{1,39}$/;
-const BUILT_IN_KEYS = new Set(['mighty-console', 'tasks', 'acceptance', 'on-a-pc']);
+const KEY = /^(?=[a-z0-9-]{2,40}$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+// Reserved keys are each product's own, checked by `pnpm --filter @mighty/<app> skills:check <path>` in its checkout.
 const MAX = { body: 12_000, bytes: 65_536, description: 240, name: 80, skills: 500 };
 
 let failed = false;
@@ -60,8 +61,9 @@ const readSkill = (key) => {
   return { body, buffer, fields };
 };
 
-const keys = fs
-  .readdirSync(path.join(ROOT, 'skills'), { withFileTypes: true })
+// Git keeps no empty folder, so retiring the last skill removes `skills/`: an absent folder is zero skills.
+const SKILLS = path.join(ROOT, 'skills');
+const keys = (fs.existsSync(SKILLS) ? fs.readdirSync(SKILLS, { withFileTypes: true }) : [])
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
   .sort();
@@ -69,11 +71,7 @@ const keys = fs
 const skills = [];
 for (const key of keys) {
   if (!KEY.test(key)) {
-    fail(`${key}: a key is 2 to 40 lower-case letters, digits and hyphens, a letter first`);
-    continue;
-  }
-  if (BUILT_IN_KEYS.has(key)) {
-    fail(`${key}: the key of a skill every console already ships`);
+    fail(`${key}: a key is 2 to 40 lower-case letters and digits joined by single hyphens, a letter first`);
     continue;
   }
   const skill = readSkill(key);
