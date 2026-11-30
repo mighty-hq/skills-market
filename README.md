@@ -7,8 +7,10 @@ The curated skills a Mighty console offers on its Skills page, under **Import fr
 https://raw.githubusercontent.com/mighty-hq/skills-market/main/index.json
 ```
 
-**This repository must stay public.** The console fetches the index and each skill with no credential, so a
-private repository answers 404 and the console reads the market as unavailable.
+**This repository is public for now.** A console reads it with the read-only `AI_MARKET_GITHUB_TOKEN` once its
+deployment carries the token support and sets the token. Until every console that sets `AI_SKILL_MARKET_URL` does
+both, it stays public: made private earlier, it answers 404 to a console without the token, and that console reads
+the market as unavailable.
 
 ## Layout
 
@@ -34,8 +36,8 @@ private repository answers 404 and the console reads the market as unavailable.
 
 1. Write or edit `skills/<key>/SKILL.md`.
 2. Run `node scripts/build-index.mjs` (Node 20 or later). It checks every skill and writes `index.json`.
-3. Commit the skill and `index.json` together, and push to `main`. The workflow in `.github/workflows` fails a
-   push whose `index.json` is not what the skills make.
+3. Commit the skill and `index.json` together on a branch and open a pull request. `main` takes pull requests
+   only, once the `check` job is green: it fails an `index.json` that is not what the skills make.
 
 GitHub serves raw files from a cache for up to five minutes, so in the first minutes after a push the console may
 read a changed skill as corrupt. It settles once the index and the file are served from the same commit.
