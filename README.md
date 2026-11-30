@@ -9,7 +9,9 @@ https://raw.githubusercontent.com/mighty-hq/skills-market/main/index.json
 
 This repository is to be private; until it is, anything committed here is public. The console fetches the index
 and each skill with one read-only token, `AI_MARKET_GITHUB_TOKEN`, which it sends only to this repository's own
-addresses. A deployment without it reads the market as unavailable.
+addresses. It stays public until every console that sets `AI_SKILL_MARKET_URL` carries the token support and sets
+the token: made private earlier, it answers 404 to a console without the token, and that console reads the market
+as unavailable.
 
 ## Layout
 
