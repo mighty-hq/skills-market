@@ -7,8 +7,9 @@ The curated skills a Mighty console offers on its Skills page, under **Import fr
 https://raw.githubusercontent.com/mighty-hq/skills-market/main/index.json
 ```
 
-**This repository must stay public.** The console fetches the index and each skill with no credential, so a
-private repository answers 404 and the console reads the market as unavailable.
+This repository is to be private; until it is, anything committed here is public. The console fetches the index
+and each skill with one read-only token, `AI_MARKET_GITHUB_TOKEN`, which it sends only to this repository's own
+addresses. A deployment without it reads the market as unavailable.
 
 ## Layout
 
@@ -20,8 +21,8 @@ private repository answers 404 and the console reads the market as unavailable.
 
 ## What the console holds a skill to
 
-- **key**: 2 to 40 lower-case letters, digits and hyphens, a letter first. Not the key of a skill every console
-  ships (`mighty-console`, `tasks`, `acceptance`, `on-a-pc`). A company that already holds the key sees the entry
+- **key**: 2 to 40 lower-case letters and digits joined by single hyphens, a letter first. Not the key of a skill
+  the product already ships: each product reserves its own. A company that already holds the key sees the entry
   as "Key in use".
 - **name** at most 80 characters, **description** at most 240, the instructions at most 12,000 characters, the
   file at most 65,536 bytes of UTF-8. The file's own `name` and `description` win over the index's.
@@ -32,10 +33,25 @@ private repository answers 404 and the console reads the market as unavailable.
 
 ## Adding or changing a skill
 
-1. Write or edit `skills/<key>/SKILL.md`.
+1. Write or edit `skills/<key>/SKILL.md`, or remove `skills/<key>/` to retire the skill.
 2. Run `node scripts/build-index.mjs` (Node 20 or later). It checks every skill and writes `index.json`.
-3. Commit the skill and `index.json` together, and push to `main`. The workflow in `.github/workflows` fails a
-   push whose `index.json` is not what the skills make.
+3. From a checkout of a Mighty product, with its packages built, run
+   `pnpm --filter @mighty/<app> skills:check <absolute path to this checkout>`. It applies the console's own rules,
+   that app's reserved keys among them, and prints `examined=N refused=M`. These rules need a product, so they run
+   on your machine, not in this repository's CI. It clears one app: a key another product reserves still passes
+   it and is refused at that product's import. After removing the last skill, pass `--expect-empty`.
+4. Commit the skill and `index.json` together on a branch and open a pull request into `main`: `main` takes only a
+   pull request whose `check` job passes. The workflow in `.github/workflows` fails a change whose `index.json` is
+   not what the skills make. A pull request's template asks for step 3's last line.
 
 GitHub serves raw files from a cache for up to five minutes, so in the first minutes after a push the console may
 read a changed skill as corrupt. It settles once the index and the file are served from the same commit.
+
+## Authoring from a Claude session
+
+A skill here is normally written by the `market-authoring` skill of a mighty-platform checkout, started there with
+`/author-skill`; the steps above are the by-hand route. It never edits a clone of this repository: it adds a
+worktree of the clone on a branch `author/<key>-<UTC stamp>`, writes the skill there, and runs `build-index.mjs`,
+its `--check` and `skills:check`. After its author says go, it pushes that branch and opens a draft pull request
+whose body carries each check's last line. It never merges and never pushes to `main`: a person marks the pull
+request ready and merges it.
