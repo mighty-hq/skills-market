@@ -2,6 +2,14 @@
   "version": 1,
   "skills": [
     {
+      "key": "authoring-test",
+      "name": "Authoring test",
+      "description": "Use only to test the market-authoring skill end to end: a placeholder that does nothing, whose pull request is closed unmerged and which is never merged or imported.",
+      "url": "https://raw.githubusercontent.com/mighty-hq/skills-market/main/skills/authoring-test/SKILL.md",
+      "bytes": 617,
+      "sha256": "819898bfe12250f359f02ce2451358d9caa3321af35bd0e7507570f87334cfde"
+    },
+    {
       "key": "refund-requests",
       "name": "Refund requests",
       "description": "Handle a customer's refund request from the support desk. Find the order, check what was paid, refunded and shipped against the store's own policy, then propose the refund or the return and the reply.",
